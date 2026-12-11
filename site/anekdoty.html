@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Анекдоты</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: #faf3e3;
+    color: #3b2f2f;
+    min-height: 100vh;
+  }
+
+  header {
+    background: #6d4c2f;
+    color: #fff8ec;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.2);
+  }
+
+  header h1 { font-size: 26px; letter-spacing: 0.5px; }
+
+  .mood {
+    background: rgba(255,255,255,0.15);
+    padding: 8px 18px;
+    border-radius: 20px;
+    font-size: 15px;
+  }
+
+  .filters {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 26px 6% 10px;
+  }
+
+  .filter-btn {
+    font-family: inherit;
+    font-size: 15px;
+    padding: 9px 22px;
+    border-radius: 22px;
+    border: 2px solid #b08b5e;
+    background: transparent;
+    color: #6d4c2f;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { background: #e8d5b5; }
+  .filter-btn.active {
+    background: #6d4c2f;
+    color: #fff8ec;
+  }
+
+  .random-wrap {
+    text-align: center;
+    padding: 14px 6% 26px;
+  }
+
+  .random-btn {
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: bold;
+    padding: 13px 34px;
+    border-radius: 12px;
+    border: none;
+    background: #d95d39;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #a53e20;
+    transition: transform 0.1s;
+  }
+  .random-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #a53e20; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 22px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px 6% 70px;
+  }
+
+  .card {
+    background: #fffdf5;
+    border: 1px solid #e0cdb0;
+    border-left: 5px solid #d95d39;
+    border-radius: 10px;
+    padding: 22px 24px;
+    box-shadow: 0 4px 12px rgba(109, 76, 47, 0.12);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 20px rgba(109, 76, 47, 0.2);
+  }
+  .card.flash {
+    animation: flash 1s ease;
+  }
+  @keyframes flash {
+    0%   { box-shadow: 0 0 0 5px rgba(217, 93, 57, 0.5); }
+    100% { box-shadow: 0 4px 12px rgba(109, 76, 47, 0.12); }
+  }
+
+  .card .num {
+    font-size: 13px;
+    color: #b08b5e;
+    margin-bottom: 8px;
+  }
+  .card p {
+    font-size: 17px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+  }
+  .like {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 7px 18px;
+    border-radius: 20px;
+    border: 1.5px solid #d95d39;
+    background: transparent;
+    color: #d95d39;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .like:hover { background: #fdeee8; }
+  .like.liked { background: #d95d39; color: #fff; }
+
+  .hidden { display: none; }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    color: #a08c6d;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📖 Анекдоты</h1>
+  <div class="mood">Настроение: <span id="mood">0</span> 😄</div>
+</header>
+
+<div class="filters">
+  <button class="filter-btn active" data-cat="all">Все</button>
+  <button class="filter-btn" data-cat="classic">Классика</button>
+  <button class="filter-btn" data-cat="it">Про IT</button>
+  <button class="filter-btn" data-cat="school">Про школу</button>
+  <button class="filter-btn" data-cat="absurd">Абсурд</button>
+</div>
+
+<div class="random-wrap">
+  <button class="random-btn" id="randomBtn">🎲 Случайный анекдот</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<footer>Читай на здоровье. Смех продлевает жизнь — проверено бабушками.</footer>
+
+<script>
+var jokes = [
+  { cat: "classic", text: "— Официант, у меня в супе муха! — Не переживайте, паук на хлебе с ней разберётся." },
+  { cat: "classic", text: "— Дорогой, я ушла бы от тебя к богатому, но ты первый в очереди." },
+  { cat: "classic", text: "Объявление: «Потерялся кот. Откликается на имя Барсик, на всё остальное — тоже»." },
+  { cat: "it", text: "Программист ставит на ночь два стакана: один с водой — если захочет пить, второй пустой — если не захочет." },
+  { cat: "it", text: "Заходит тестировщик в бар. Заказывает пиво. Заказывает 0 пива. Заказывает 999999999 пива. Заказывает -1 пиво. Заказывает ящерицу." },
+  { cat: "it", text: "— Как дела с проектом? — Работает на моём компьютере. — Значит, работайте на своём компьютере." },
+  { cat: "school", text: "— Петров, почему ты опоздал? — Меня мама разбудила поздно. — А будильник? — А будильник я в воскресенье перевёл на выходные." },
+  { cat: "school", text: "Учитель: — Вовочка, назови два местоимения. — Кто, я? — Молодец, садись, пять!" },
+  { cat: "school", text: "— Скажи, Дима, сколько будет 2 + 2? — Четыре. — Правильно! А 3 + 3? — Шесть. — Отлично! А теперь без шпаргалки." },
+  { cat: "absurd", text: "Холодильник — единственное место в доме, где я открываю дверь и там светло. И всё равно темно от понимания, что есть нечего." },
+  { cat: "absurd", text: "Учёные выяснили: если долго сидеть на месте, то ты сидишь на месте." },
+  { cat: "absurd", text: "Решил начать новую жизнь с понедельника. Понедельник посмотрел на меня и попросил начать со вторника." }
+];
+
+var grid = document.getElementById("grid");
+var moodEl = document.getElementById("mood");
+var mood = 0;
+
+function render(filter) {
+  grid.innerHTML = "";
+  for (var i = 0; i < jokes.length; i++) {
+    var j = jokes[i];
+    if (filter !== "all" && j.cat !== filter) continue;
+    var card = document.createElement("div");
+    card.className = "card";
+    card.dataset.index = i;
+
+    var num = document.createElement("div");
+    num.className = "num";
+    num.textContent = "Анекдот №" + (i + 1) + " · " + catName(j.cat);
+
+    var p = document.createElement("p");
+    p.textContent = j.text;
+
+    var btn = document.createElement("button");
+    btn.className = "like";
+    btn.textContent = "👍 Смешно (0)";
+    btn.onclick = (function(b) {
+      return function() {
+        var count = parseInt(b.dataset.count || "0", 10) + 1;
+        b.dataset.count = count;
+        b.textContent = "👍 Смешно (" + count + ")";
+        b.classList.add("liked");
+        mood++;
+        moodEl.textContent = mood;
+      };
+    })(btn);
+
+    card.appendChild(num);
+    card.appendChild(p);
+    card.appendChild(btn);
+    grid.appendChild(card);
+  }
+}
+
+function catName(c) {
+  return { classic: "классика", it: "про IT", school: "про школу", absurd: "абсурд" }[c] || "";
+}
+
+document.querySelectorAll(".filter-btn").forEach(function(btn) {
+  btn.onclick = function() {
+    document.querySelectorAll(".filter-btn").forEach(function(b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    render(btn.dataset.cat);
+  };
+});
+
+document.getElementById("randomBtn").onclick = function() {
+  var visible = grid.querySelectorAll(".card");
+  if (visible.length === 0) return;
+  var pick = visible[Math.floor(Math.random() * visible.length)];
+  pick.scrollIntoView({ behavior: "smooth", block: "center" });
+  pick.classList.remove("flash");
+  void pick.offsetWidth;
+  pick.classList.add("flash");
+};
+
+render("all");
+</script>
+
+</body>
+</html>
